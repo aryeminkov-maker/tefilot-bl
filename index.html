@@ -4033,7 +4033,11 @@ function incrementPageViewCount(){
   const threshold = Number(ANNOUNCEMENT_CONFIG.triggerPages) || 5;
   if (internalPageViewCount >= threshold) maybeShowAnnouncement();
 }
+// האם האפליקציה מוטמעת באתר אחר (iframe) - ההטמעה טוענת את האתר עם ?embed=1. במצב הזה לא מציגים הודעה קופצת בטעינה,
+// ופתיחת חלוניות לא מגלגלת את הדף המארח (ר' preventScroll בניהול הפוקוס למטה).
+const IS_EMBEDDED = new URLSearchParams(window.location.search).has('embed');
 function maybeShowAnnouncement(){
+  if (IS_EMBEDDED) return;
   if (!ANNOUNCEMENT_CONFIG || !ANNOUNCEMENT_CONFIG.enabled) return;
   if (announcementShownThisSession) return;
   const id = ANNOUNCEMENT_CONFIG.id || ANNOUNCEMENT_CONFIG.updatedAt || '';
@@ -9091,10 +9095,10 @@ new MutationObserver(()=>{
   const modal = document.getElementById('modalBody');
   if (overlay.classList.contains('show')){
     if (!lastFocusedBeforeModal) lastFocusedBeforeModal = document.activeElement;
-    setTimeout(()=>{ modal.setAttribute('tabindex','-1'); modal.focus(); }, 30);
+    setTimeout(()=>{ modal.setAttribute('tabindex','-1'); modal.focus(IS_EMBEDDED ? { preventScroll: true } : undefined); }, 30);
   } else {
     if (lastFocusedBeforeModal && document.body.contains(lastFocusedBeforeModal) && typeof lastFocusedBeforeModal.focus === 'function'){
-      lastFocusedBeforeModal.focus();
+      lastFocusedBeforeModal.focus(IS_EMBEDDED ? { preventScroll: true } : undefined);
     }
     lastFocusedBeforeModal = null;
   }
