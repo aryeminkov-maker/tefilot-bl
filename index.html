@@ -1834,11 +1834,14 @@ function getSpecialDayInfo(date){
     events.forEach(ev=>{
       const flags = typeof ev.getFlags === 'function' ? ev.getFlags() : 0;
       const name = typeof ev.render === 'function' ? ev.render('he') : (typeof ev.basename === 'function' ? ev.basename() : '');
-      if (F.CHOL_HAMOED && (flags & F.CHOL_HAMOED)){ isCholHamoed = true; holidayName = name; }
+      // חנוכה (כולל ערב חנוכה/נרות), פורים (כולל ערב פורים ושושן פורים) וחול המועד נוהלים כיום חול רגיל:
+      // לא מסננים את המניינים ולא מציגים באנר - מוצגים הזמנים הרגילים כמו בכל יום.
+      if (/חנוכה|פורים/.test(String(name).replace(/[\u0591-\u05C7]/g, ''))) return; // השמות מגיעים עם ניקוד - מסירים אותו לפני ההשוואה
+      if (F.CHOL_HAMOED && (flags & F.CHOL_HAMOED)){ isCholHamoed = true; holidayName = name; return; }
       else if (F.EREV && (flags & F.EREV)){ isErev = true; holidayName = name; }
       else if (F.CHAG && (flags & F.CHAG)){ isChag = true; holidayName = name; }
     });
-    if (isCholHamoed) return { kind:'cholHamoed', label:'חול המועד', holidayName };
+    if (isCholHamoed) return null; // חול המועד: נוהל כיום חול רגיל (בלי באנר ובלי סינון)
     if (isErev) return { kind:'erevChag', label:'ערב חג', holidayName };
     if (isChag) return { kind:'chag', label:'חג', holidayName };
     if (isRoshChodesh){
@@ -8721,6 +8724,13 @@ function sortHalachicGuides(list){
 // כלל חשוב: כמה שינויים שנעשים באותו יום מתווספים כ"items" נוספים לאותה גרסה (לא כל שינוי מקבל
 // מספר גרסה משלו) - מספר גרסה חדש נפתח רק ביום עבודה חדש.
 const WHATS_NEW = [
+  {
+    version: '2.7',
+    date: '4.12.2026',
+    items: [
+      '🕎 חנוכה (כולל ערב חנוכה), פורים וחול המועד מוצגים עכשיו עם הזמנים הרגילים של כל יום, כמו בכל יום חול - בלי הסתרה של תפילות ובלי הודעת אזהרה.'
+    ]
+  },
   {
     version: '2.6',
     date: '11.10.2026',
